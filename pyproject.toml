@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tvguideapi"
+version = "1.0.0"
+description = "Python client for the TV Guide API: worldwide TV listings, what is on now, sport on TV and schedule history for 250 countries."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "DeveloperData.net", email = "support@developerdata.net" }]
+keywords = ["tv guide", "tv listings", "epg", "xmltv", "tv schedule", "what's on tv", "sport on tv", "tv api", "electronic programme guide", "television"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://tvguideapi.com"
+Documentation = "https://tvguideapi.com/documentation"
+Pricing = "https://tvguideapi.com/pricing"
+Coverage = "https://tvguideapi.com/coverage"
+Source = "https://github.com/TVGuideAPI-com/python-sdk"
+Issues = "https://github.com/TVGuideAPI-com/python-sdk/issues"
+Changelog = "https://tvguideapi.com/documentation/changelog"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tvguideapi = ["py.typed"]

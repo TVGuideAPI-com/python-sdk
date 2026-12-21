@@ -1,0 +1,57 @@
+import hashlib
+import hmac
+import time
+import unittest
+
+from tvguideapi import AuthenticationError, Client, UpgradeRequiredError, verify_webhook
+
+
+def fake(*answers):
+    sent = []
+    queue = list(answers)
+
+    def send(method, url, headers, body):
+        sent.append((method, url, headers, body))
+        return queue.pop(0) if queue else (500, {}, b"{}")
+
+    return send, sent
+
+
+class ClientTest(unittest.TestCase):
+    def test_country_now(self):
+        t, sent = fake((200, {"x-ratelimit-remaining": "59"}, b'{"data":[{"channel":"ch_1","now":{"title":"EastEnders"}}],"meta":{"count":1}}'))
+        r = Client("tvg_live_test", transport=t).country_now("gb")
+        self.assertEqual(sent[0][1], "https://api.tvguideapi.com/v1/countries/GB/now")
+        self.assertEqual(sent[0][2]["Authorization"], "Bearer tvg_live_test")
+        self.assertEqual(r.data[0]["now"]["title"], "EastEnders")
+        self.assertEqual(r.rate_limit["remaining"], 59)
+
+    def test_paginate(self):
+        t, sent = fake((200, {}, b'{"data":[1,2],"meta":{"next":"c_2"}}'), (200, {}, b'{"data":[3],"meta":{"next":null}}'))
+        self.assertEqual(list(Client("k", transport=t).paginate("/v1/channels")), [1, 2, 3])
+        self.assertIn("cursor=c_2", sent[1][1])
+
+    def test_errors(self):
+        t, _ = fake((401, {}, b'{"error":{"code":"unauthorized","message":"That key is not valid."}}'))
+        with self.assertRaises(AuthenticationError):
+            Client("bad", transport=t).me()
+        t, _ = fake((403, {}, b'{"error":{"code":"upgrade_required","message":"Today needs the Live plan."}}'))
+        with self.assertRaises(UpgradeRequiredError) as e:
+            Client("k", transport=t).country_now("US")
+        self.assertEqual(e.exception.code, "upgrade_required")
+
+    def test_retry_on_429(self):
+        t, sent = fake((429, {"retry-after": "1"}, b"{}"), (200, {}, b'{"data":{"plan":"live"},"meta":{}}'))
+        self.assertEqual(Client("k", transport=t, retries=1).me().data["plan"], "live")
+        self.assertEqual(len(sent), 2)
+
+    def test_webhook(self):
+        body, secret, ts = b'{"event":"listing.changed"}', "whsec_test", int(time.time())
+        sig = hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
+        self.assertTrue(verify_webhook(body, f"t={ts},v1={sig}", secret))
+        self.assertFalse(verify_webhook(body + b" ", f"t={ts},v1={sig}", secret))
+        self.assertFalse(verify_webhook(body, f"t={ts - 3600},v1={sig}", secret))
+
+
+if __name__ == "__main__":
+    unittest.main()
