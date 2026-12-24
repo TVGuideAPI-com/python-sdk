@@ -9,7 +9,7 @@ description = "Python client for the TV Guide API: worldwide TV listings, what i
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "DeveloperData.net", email = "support@developerdata.net" }]
+authors = [{ name = "TV Guide API" }]
 keywords = ["tv guide", "tv listings", "epg", "xmltv", "tv schedule", "what's on tv", "sport on tv", "tv api", "electronic programme guide", "television"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
