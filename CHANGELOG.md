@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (25 December 2026)
+
+- An answer that breaks off part way raises `ApiError`, like any other lost connection. Before, Python's own `IncompleteRead` came through.
+
 ## 1.0.0 (22 December 2026)
 
 - First release: a method for every endpoint of the [TV Guide API](https://tvguideapi.com/documentation), `paginate()` for every list, typed exceptions for every error code, retries on 429 and server errors with `Retry-After`, webhook signature checks, and a swappable transport. No dependencies beyond the standard library.

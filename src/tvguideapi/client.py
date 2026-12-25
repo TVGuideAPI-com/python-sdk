@@ -14,6 +14,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import hmac
+import http.client
 import json
 import os
 import platform
@@ -33,7 +34,7 @@ from .errors import (
     ValidationError,
 )
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BASE_URL = "https://api.tvguideapi.com"
 
 # A transport sends one request: (method, url, headers, body) -> (status, headers with lower-case names, body bytes).
@@ -52,7 +53,7 @@ def urllib_transport(timeout: float = 30.0) -> Transport:
                 status, hdrs, raw = r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
         except urllib.error.HTTPError as e:
             status, hdrs, raw = e.code, {k.lower(): v for k, v in e.headers.items()}, e.read()
-        except OSError as e:  # no connection, or one that went quiet part way
+        except (OSError, http.client.HTTPException) as e:  # no connection, or one that stopped part way
             raise ApiError(f"Could not reach the API: {getattr(e, 'reason', e)}", 0, "network") from e
         if hdrs.get("content-encoding") == "gzip":
             raw = gzip.decompress(raw)
