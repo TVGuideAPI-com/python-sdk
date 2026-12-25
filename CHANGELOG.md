@@ -3,4 +3,6 @@
 ## 1.0.0 (22 December 2026)
 
 - First release: a method for every endpoint of the [TV Guide API](https://tvguideapi.com/documentation), `paginate()` for every list, typed exceptions for every error code, retries on 429 and server errors with `Retry-After`, webhook signature checks, and a swappable transport. No dependencies beyond the standard library.
+- A day's or month's calls that are used up raise `RateLimitError` at once, and a POST the server failed on is not sent twice.
+- An answer that stops part way now raises `ApiError` like any other lost connection.
 - API changes are listed in the [API changelog](https://tvguideapi.com/documentation/changelog).

@@ -52,8 +52,8 @@ def urllib_transport(timeout: float = 30.0) -> Transport:
                 status, hdrs, raw = r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
         except urllib.error.HTTPError as e:
             status, hdrs, raw = e.code, {k.lower(): v for k, v in e.headers.items()}, e.read()
-        except urllib.error.URLError as e:
-            raise ApiError(f"Could not reach the API: {e.reason}", 0, "network") from e
+        except OSError as e:  # no connection, or one that went quiet part way
+            raise ApiError(f"Could not reach the API: {getattr(e, 'reason', e)}", 0, "network") from e
         if hdrs.get("content-encoding") == "gzip":
             raw = gzip.decompress(raw)
         return status, hdrs, raw
@@ -350,16 +350,12 @@ class Client:
         return self.get("/v1/usage", params)
 
     def status(self) -> Response:
-        """The API's status and the freshness of every source. https://tvguideapi.com/documentation/status"""
+        """The API's status and how fresh its data is. https://tvguideapi.com/documentation/status"""
         return self.get("/v1/status")
 
     def fields(self, **params: Any) -> Response:
         """Field fill by country. https://tvguideapi.com/documentation/fields"""
         return self.get("/v1/fields", params)
-
-    def sources(self) -> Response:
-        """The sources with their licences. https://tvguideapi.com/documentation/sources"""
-        return self.get("/v1/sources")
 
     # ------------------------------------------------------------------ webhooks
 
@@ -406,6 +402,8 @@ class Client:
             j = json.loads(raw.decode("utf-8")) if raw else {}
         except ValueError as e:
             raise ApiError(f"The answer was not JSON (HTTP {status})", status, "bad_answer", headers) from e
+        if not isinstance(j, dict):
+            raise ApiError(f"The answer was not the kind expected (HTTP {status})", status, "bad_answer", headers)
         return Response(j.get("data"), dict(j.get("meta") or {}), status, headers)
 
     def raw(self, path: str, params: Optional[Mapping[str, Any]] = None) -> bytes:
@@ -425,8 +423,10 @@ class Client:
         attempt = 0
         while True:
             status, hdrs, raw = self._send(method, url, headers, data)
-            # a 429 or a 5xx is tried again, after the wait the API asks for (Retry-After)
-            if (status == 429 or status >= 500) and attempt < self._retries:
+            # a 429 or a 5xx is tried again, after the wait the API asks for (Retry-After). Not when the day's or month's
+            # calls are used, and not a POST that may have been done: it could make a webhook twice
+            again = b"quota_exceeded" not in raw if status == 429 else status >= 500 and method != "POST"
+            if again and attempt < self._retries:
                 ra = hdrs.get("retry-after", "")
                 time.sleep(max(1, min(30, int(ra) if ra.isdigit() else 2 ** attempt)))
                 attempt += 1

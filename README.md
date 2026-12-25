@@ -1,6 +1,5 @@
 # TV Guide API for Python
 
-[![PyPI](https://img.shields.io/badge/pypi-tvguideapi-3775a9)](https://pypi.org/project/tvguideapi/)
 [![Python](https://img.shields.io/badge/python-%3E%3D3.9-3776ab)](https://www.python.org/)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-22c55e)](LICENSE)
 [![API status](https://img.shields.io/badge/API-status-1f5bff)](https://tvguideapi.com/status)
@@ -46,7 +45,7 @@ for row in tvg.country_now("GB"):
 
 ## Why the TV Guide API
 
-- 250 countries and tens of thousands of channels, from broadcasters' own guides, open XMLTV sources and our own collectors, joined to one channel registry. See [coverage by country](https://tvguideapi.com/coverage).
+- 250 countries and tens of thousands of channels, joined to one channel registry. See [coverage by country](https://tvguideapi.com/coverage).
 - Every listing checked against the other feeds for the same channel, with shifted clocks put right and the confidence said on each slot.
 - Programmes joined to their show and episode (season, number, episode name, first air date, cast), so a slot is more than a title.
 - Sport on TV: fixtures found in every country's guides, with every channel showing each match and whether it is live.
@@ -56,7 +55,7 @@ for row in tvg.country_now("GB"):
 ## Install
 
 ```bash
-pip install tvguideapi
+pip install git+https://github.com/TVGuideAPI-com/python-sdk
 ```
 
 Python 3.9 or later. Nothing else is installed: the client uses the standard library only, and is fully typed.
@@ -354,7 +353,6 @@ except UpgradeRequiredError:
 | `usage()` | `GET /v1/usage` | [docs](https://tvguideapi.com/documentation/usage) |
 | `status()` | `GET /v1/status` | [docs](https://tvguideapi.com/documentation/status) |
 | `fields()` | `GET /v1/fields` | [docs](https://tvguideapi.com/documentation/fields) |
-| `sources()` | `GET /v1/sources` | [docs](https://tvguideapi.com/documentation/sources) |
 | `webhooks()` | `GET /v1/webhooks` | [docs](https://tvguideapi.com/documentation/webhooks) |
 | `create_webhook(url, events, filter)` | `POST /v1/webhooks` | [docs](https://tvguideapi.com/documentation/post-webhooks) |
 | `webhook(id)` | `GET /v1/webhooks/{id}` | [docs](https://tvguideapi.com/documentation/webhooks-id) |

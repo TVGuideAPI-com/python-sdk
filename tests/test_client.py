@@ -3,7 +3,7 @@ import hmac
 import time
 import unittest
 
-from tvguideapi import AuthenticationError, Client, UpgradeRequiredError, verify_webhook
+from tvguideapi import ApiError, AuthenticationError, Client, RateLimitError, UpgradeRequiredError, verify_webhook
 
 
 def fake(*answers):
@@ -44,6 +44,21 @@ class ClientTest(unittest.TestCase):
         t, sent = fake((429, {"retry-after": "1"}, b"{}"), (200, {}, b'{"data":{"plan":"live"},"meta":{}}'))
         self.assertEqual(Client("k", transport=t, retries=1).me().data["plan"], "live")
         self.assertEqual(len(sent), 2)
+
+    def test_what_is_not_sent_again(self):
+        # the day's calls are used: waiting would not help
+        t, sent = fake((429, {"retry-after": "9999"}, b'{"error":{"code":"quota_exceeded","message":"Used up."}}'))
+        with self.assertRaises(RateLimitError):
+            Client("k", transport=t).me()
+        self.assertEqual(len(sent), 1)
+        # a failed POST may have been done all the same
+        t, sent = fake((502, {}, b"<html>"))
+        with self.assertRaises(ApiError):
+            Client("k", transport=t).create_webhook("https://example.com", ["listing.changed"], {})
+        self.assertEqual(len(sent), 1)
+        t, _ = fake((200, {}, b"[]"))
+        with self.assertRaises(ApiError):
+            Client("k", transport=t).me()
 
     def test_webhook(self):
         body, secret, ts = b'{"event":"listing.changed"}', "whsec_test", int(time.time())
