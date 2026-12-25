@@ -55,7 +55,7 @@ for row in tvg.country_now("GB"):
 ## Install
 
 ```bash
-pip install git+https://github.com/TVGuideAPI-com/python-sdk
+pip install tvguideapi
 ```
 
 Python 3.9 or later. Nothing else is installed: the client uses the standard library only, and is fully typed.
