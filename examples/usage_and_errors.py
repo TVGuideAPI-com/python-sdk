@@ -5,7 +5,7 @@ from tvguideapi import ApiError, AuthenticationError, Client, NotFoundError, Rat
 tvg = Client()
 try:
     u = tvg.usage()
-    print("Calls today:", (u.data or [{}])[0].get("calls_today"), "left this minute:", u.rate_limit["remaining"])
+    print("Calls today:", u.data["calls_today"], "left this minute:", u.rate_limit["remaining"])
     tvg.country_now("GB")
 except AuthenticationError:
     print("Key missing or not valid: https://tvguideapi.com/account")

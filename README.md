@@ -17,7 +17,8 @@ from tvguideapi import Client
 tvg = Client()  # reads TVG_KEY from the environment
 
 for row in tvg.country_now("GB"):
-    print(row["name"], row["now"]["title"])
+    if row["now"]:
+        print(row["name"], row["now"]["title"])
 ```
 
 ## Contents
@@ -116,7 +117,7 @@ tvg.channel_next("ch_32gwq228", 5)
 
 # programmes airing live, and new series and season premieres
 tvg.live(country="GB")
-tvg.premieres(country="GB", days=7)
+tvg.premieres(country="GB", date="2026-12-26")
 ```
 
 Docs: [country now](https://tvguideapi.com/documentation/countries-country-now), [tonight](https://tvguideapi.com/documentation/countries-country-tonight), [now](https://tvguideapi.com/documentation/now), [next](https://tvguideapi.com/documentation/next), [channel now](https://tvguideapi.com/documentation/channels-id-now), [live](https://tvguideapi.com/documentation/live), [premieres](https://tvguideapi.com/documentation/premieres).
@@ -158,13 +159,13 @@ Docs: [countries](https://tvguideapi.com/documentation/countries), [a country](h
 
 ```python
 # football on TV in the UK this week, with every channel showing each match
-games = tvg.events(country="GB", sport="football", days=7)
-
-for e in games:
-    who = tvg.event_broadcasts(e["id"], country="GB")
+week = {"from": "2026-12-26", "to": "2027-01-02"}
+for e in tvg.events(country="GB", sport="football", include="broadcasts", **week):
+    live = [b["channel_name"] for b in e["broadcasts"] if b["status"] == "live"]
+    print(e["start"], e["name"], live)
 
 tvg.live_events(country="US")
-tvg.upcoming_events(sport="basketball")
+tvg.upcoming_events(country="GB", hours=48)
 tvg.sports()
 tvg.leagues(sport="football")
 
@@ -186,8 +187,8 @@ tvg.show(show["id"])
 tvg.show_episodes(show["id"])
 tvg.show_cast(show["id"])
 tvg.show_airings(show["id"])     # where and when it airs next, every channel and country
-tvg.episode("ep_123")
-tvg.episode_airings("ep_123")
+tvg.episode("ep_6mkf54vj")
+tvg.episode_airings("ep_6mkf54vj")
 tvg.networks(country="GB")
 tvg.streaming()
 ```
@@ -204,7 +205,7 @@ On the Archive plan, any channel's past schedules over any window of up to 31 da
 tvg.history("ch_32gwq228", "2015-12-24", "2015-12-26")
 
 # every past airing of a show
-tvg.show_history("show_4821")
+tvg.show_history("sh_yhtnwyzy", **{"from": "2026-11-01", "to": "2026-11-30"})
 ```
 
 Docs: [channel history](https://tvguideapi.com/documentation/channels-id-history), [show history](https://tvguideapi.com/documentation/shows-id-history). How far back each country goes is on its [coverage page](https://tvguideapi.com/coverage).

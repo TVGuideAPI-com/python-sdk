@@ -13,7 +13,7 @@ since = open(state).read().strip() if os.path.exists(state) else iso(datetime.no
 started = iso(datetime.now(timezone.utc))
 
 for change in tvg.paginate("/v1/changes", {"since": since, "country": "GB"}):
-    print(change.get("change"), change.get("title", ""))  # apply it to your own store
+    print(change["op"], change.get("title") or "")  # apply it to your own store
 
 with open(state, "w") as f:
     f.write(started)

@@ -34,7 +34,7 @@ from .errors import (
     ValidationError,
 )
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BASE_URL = "https://api.tvguideapi.com"
 
 # A transport sends one request: (method, url, headers, body) -> (status, headers with lower-case names, body bytes).
