@@ -32,6 +32,7 @@ for row in tvg.country_now("GB"):
 - [Countries](#countries)
 - [Sport on TV](#sport-on-tv)
 - [Shows and episodes](#shows-and-episodes)
+- [Films, people and what you follow](#films-people-and-what-you-follow)
 - [The archive](#the-archive)
 - [XMLTV and bulk files](#xmltv-and-bulk-files)
 - [Keeping your copy in step](#keeping-your-copy-in-step)
@@ -197,6 +198,30 @@ A listing joined to its show carries `show` and `episode` objects with season, n
 
 Docs: [find a show](https://tvguideapi.com/documentation/shows-search), [a show](https://tvguideapi.com/documentation/shows-id), [episodes](https://tvguideapi.com/documentation/shows-id-episodes), [cast](https://tvguideapi.com/documentation/shows-id-cast), [airings](https://tvguideapi.com/documentation/shows-id-airings), [an episode](https://tvguideapi.com/documentation/episodes-id), [episode airings](https://tvguideapi.com/documentation/episodes-id-airings), [networks](https://tvguideapi.com/documentation/networks), [network shows](https://tvguideapi.com/documentation/networks-id-shows), [streaming services](https://tvguideapi.com/documentation/streaming).
 
+## Films, people and what you follow
+
+```python
+# the names of a channel list of your own, matched in one call
+for row in tvg.match_channels(["BBC 1 HD", "Sky News", "ITV1 +1"], country="GB"):
+    print(row["name"], row["verdict"], row["channel"] and row["channel"]["id"])
+
+# films on TV, and when one of them is on again
+film = tvg.films("GB").data[0]
+tvg.film_airings(film["id"], "GB", days=14)
+tvg.film_ledger(film["id"])      # how often it has been on, year by year
+
+# who is in what
+person = tvg.search_people("adam woodyatt").data[0]
+tvg.person_shows(person["id"])
+
+# the next day of everything you follow, soonest first
+tvg.upcoming(shows="sh_a6htrmcc", channels="ch_jw83a3xg", country="GB")
+```
+
+A match has a `verdict`: `sure`, `check` for a person to look at, or `not_found`.
+
+Docs: [channel list](https://tvguideapi.com/documentation/channels-match), [films](https://tvguideapi.com/documentation/films), [when a film is on](https://tvguideapi.com/documentation/films-id-airings), [people](https://tvguideapi.com/documentation/people-search), [everything you follow](https://tvguideapi.com/documentation/upcoming), [matches on your channels](https://tvguideapi.com/documentation/sports-airings).
+
 ## The archive
 
 On the Archive plan, any channel's past schedules over any window of up to 31 days, with the same fields as today:
@@ -303,25 +328,36 @@ except UpgradeRequiredError:
 |---|---|---|
 | `channels(**params)` | `GET /v1/channels` | [docs](https://tvguideapi.com/documentation/channels) |
 | `search_channels(q, **params)` | `GET /v1/channels/search` | [docs](https://tvguideapi.com/documentation/channels-search) |
+| `match_channels(names, **params)` | `GET /v1/channels/match` | [docs](https://tvguideapi.com/documentation/channels-match) |
 | `channel(id)` | `GET /v1/channels/{id}` | [docs](https://tvguideapi.com/documentation/channels-id) |
 | `schedule(id, date, **params)` | `GET /v1/channels/{id}/schedule` | [docs](https://tvguideapi.com/documentation/channels-id-schedule) |
 | `channel_now(id)` | `GET /v1/channels/{id}/now` | [docs](https://tvguideapi.com/documentation/channels-id-now) |
 | `channel_next(id, count)` | `GET /v1/channels/{id}/next` | [docs](https://tvguideapi.com/documentation/channels-id-next) |
 | `free_view(id)` | `GET /v1/channels/{id}/free-view` | [docs](https://tvguideapi.com/documentation/channels-id-free-view) |
 | `history(id, from_, to)` | `GET /v1/channels/{id}/history` | [docs](https://tvguideapi.com/documentation/channels-id-history) |
+| `channel_coverage(id)` | `GET /v1/channels/{id}/coverage` | [docs](https://tvguideapi.com/documentation/channels-id-coverage) |
+| `channel_insights(id, **params)` | `GET /v1/channels/{id}/insights` | [docs](https://tvguideapi.com/documentation/channels-id-insights) |
 | `countries()` | `GET /v1/countries` | [docs](https://tvguideapi.com/documentation/countries) |
 | `country(cc)` | `GET /v1/countries/{cc}` | [docs](https://tvguideapi.com/documentation/countries-country) |
 | `country_channels(cc)` | `GET /v1/countries/{cc}/channels` | [docs](https://tvguideapi.com/documentation/countries-country-channels) |
 | `country_now(cc)` | `GET /v1/countries/{cc}/now` | [docs](https://tvguideapi.com/documentation/countries-country-now) |
 | `country_tonight(cc, from_hour)` | `GET /v1/countries/{cc}/tonight` | [docs](https://tvguideapi.com/documentation/countries-country-tonight) |
 | `country_coverage(cc, date)` | `GET /v1/countries/{cc}/coverage` | [docs](https://tvguideapi.com/documentation/countries-country-coverage) |
+| `country_coverage_history(cc, **params)` | `GET /v1/countries/{cc}/coverage/history` | [docs](https://tvguideapi.com/documentation/countries-country-coverage-history) |
+| `country_insights(cc, **params)` | `GET /v1/countries/{cc}/insights` | [docs](https://tvguideapi.com/documentation/countries-country-insights) |
 | `guide(**params)` | `GET /v1/guide` | [docs](https://tvguideapi.com/documentation/guide) |
 | `now(**params)` | `GET /v1/now` | [docs](https://tvguideapi.com/documentation/now) |
 | `next_up(**params)` | `GET /v1/next` | [docs](https://tvguideapi.com/documentation/next) |
+| `genres()` | `GET /v1/genres` | [docs](https://tvguideapi.com/documentation/genres) |
 | `listing(id)` | `GET /v1/listings/{id}` | [docs](https://tvguideapi.com/documentation/listings-id) |
 | `search_listings(q, **params)` | `GET /v1/listings/search` | [docs](https://tvguideapi.com/documentation/listings-search) |
 | `premieres(**params)` | `GET /v1/premieres` | [docs](https://tvguideapi.com/documentation/premieres) |
 | `live(**params)` | `GET /v1/live` | [docs](https://tvguideapi.com/documentation/live) |
+| `upcoming(**params)` | `GET /v1/upcoming` | [docs](https://tvguideapi.com/documentation/upcoming) |
+| `films(country, **params)` | `GET /v1/films` | [docs](https://tvguideapi.com/documentation/films) |
+| `film(id, **params)` | `GET /v1/films/{id}` | [docs](https://tvguideapi.com/documentation/films-id) |
+| `film_airings(id, country, **params)` | `GET /v1/films/{id}/airings` | [docs](https://tvguideapi.com/documentation/films-id-airings) |
+| `film_ledger(id, **params)` | `GET /v1/films/{id}/ledger` | [docs](https://tvguideapi.com/documentation/films-id-ledger) |
 | `changes(since, **params)` | `GET /v1/changes` | [docs](https://tvguideapi.com/documentation/changes) |
 | `exports(**params)` | `GET /v1/exports` | [docs](https://tvguideapi.com/documentation/exports) |
 | `download_export(day, file, save_to)` | `GET /v1/exports/{day}/{file}` | [docs](https://tvguideapi.com/documentation/exports-day-file) |
@@ -330,22 +366,29 @@ except UpgradeRequiredError:
 | `show(id)` | `GET /v1/shows/{id}` | [docs](https://tvguideapi.com/documentation/shows-id) |
 | `show_episodes(id)` | `GET /v1/shows/{id}/episodes` | [docs](https://tvguideapi.com/documentation/shows-id-episodes) |
 | `show_cast(id)` | `GET /v1/shows/{id}/cast` | [docs](https://tvguideapi.com/documentation/shows-id-cast) |
+| `search_people(q, **params)` | `GET /v1/people/search` | [docs](https://tvguideapi.com/documentation/people-search) |
+| `person_shows(id, **params)` | `GET /v1/people/{id}/shows` | [docs](https://tvguideapi.com/documentation/people-id-shows) |
 | `show_airings(id)` | `GET /v1/shows/{id}/airings` | [docs](https://tvguideapi.com/documentation/shows-id-airings) |
 | `show_history(id)` | `GET /v1/shows/{id}/history` | [docs](https://tvguideapi.com/documentation/shows-id-history) |
+| `show_countries(id)` | `GET /v1/shows/{id}/countries` | [docs](https://tvguideapi.com/documentation/shows-id-countries) |
+| `show_ledger(id, **params)` | `GET /v1/shows/{id}/ledger` | [docs](https://tvguideapi.com/documentation/shows-id-ledger) |
 | `episode(id)` | `GET /v1/episodes/{id}` | [docs](https://tvguideapi.com/documentation/episodes-id) |
 | `episode_airings(id)` | `GET /v1/episodes/{id}/airings` | [docs](https://tvguideapi.com/documentation/episodes-id-airings) |
 | `streaming(**params)` | `GET /v1/streaming` | [docs](https://tvguideapi.com/documentation/streaming) |
 | `networks(**params)` | `GET /v1/networks` | [docs](https://tvguideapi.com/documentation/networks) |
 | `network_shows(id)` | `GET /v1/networks/{id}/shows` | [docs](https://tvguideapi.com/documentation/networks-id-shows) |
 | `sports()` | `GET /v1/sports` | [docs](https://tvguideapi.com/documentation/sports) |
+| `sports_airings(**params)` | `GET /v1/sports/airings` | [docs](https://tvguideapi.com/documentation/sports-airings) |
 | `leagues(**params)` | `GET /v1/leagues` | [docs](https://tvguideapi.com/documentation/leagues) |
 | `league_events(id)` | `GET /v1/leagues/{id}/events` | [docs](https://tvguideapi.com/documentation/leagues-id-events) |
 | `events(**params)` | `GET /v1/events` | [docs](https://tvguideapi.com/documentation/events) |
 | `event(id)` | `GET /v1/events/{id}` | [docs](https://tvguideapi.com/documentation/events-id) |
+| `event_changes(id, **params)` | `GET /v1/events/{id}/changes` | [docs](https://tvguideapi.com/documentation/events-id-changes) |
 | `event_broadcasts(id)` | `GET /v1/events/{id}/broadcasts` | [docs](https://tvguideapi.com/documentation/events-id-broadcasts) |
 | `live_events(**params)` | `GET /v1/events/live` | [docs](https://tvguideapi.com/documentation/events-live) |
 | `upcoming_events(**params)` | `GET /v1/events/upcoming` | [docs](https://tvguideapi.com/documentation/events-upcoming) |
 | `event_replays(id)` | `GET /v1/events/{id}/replays` | [docs](https://tvguideapi.com/documentation/events-id-replays) |
+| `search_teams(q, **params)` | `GET /v1/teams/search` | [docs](https://tvguideapi.com/documentation/teams-search) |
 | `team_events(id)` | `GET /v1/teams/{id}/events` | [docs](https://tvguideapi.com/documentation/teams-id-events) |
 | `rights(competition)` | `GET /v1/rights` | [docs](https://tvguideapi.com/documentation/rights) |
 | `venue_tonight(country)` | `GET /v1/venue/tonight` | [docs](https://tvguideapi.com/documentation/venue-tonight) |
@@ -354,6 +397,9 @@ except UpgradeRequiredError:
 | `usage()` | `GET /v1/usage` | [docs](https://tvguideapi.com/documentation/usage) |
 | `status()` | `GET /v1/status` | [docs](https://tvguideapi.com/documentation/status) |
 | `fields()` | `GET /v1/fields` | [docs](https://tvguideapi.com/documentation/fields) |
+| `coverage(**params)` | `GET /v1/coverage` | [docs](https://tvguideapi.com/documentation/coverage) |
+| `faq(**params)` | `GET /v1/faq` | [docs](https://tvguideapi.com/documentation/faq) |
+| `faq_answer(id)` | `GET /v1/faq/{id}` | [docs](https://tvguideapi.com/documentation/faq-id) |
 | `webhooks()` | `GET /v1/webhooks` | [docs](https://tvguideapi.com/documentation/webhooks) |
 | `create_webhook(url, events, filter)` | `POST /v1/webhooks` | [docs](https://tvguideapi.com/documentation/post-webhooks) |
 | `webhook(id)` | `GET /v1/webhooks/{id}` | [docs](https://tvguideapi.com/documentation/webhooks-id) |

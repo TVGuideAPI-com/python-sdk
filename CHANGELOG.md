@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- 21 new calls: your own channel list matched in one call, films and when they are on, people and the shows they are in, what starts next among everything you follow, which matches are on your channels, changes to a match, how often a show or film has been on, how a channel and a country fill their days, how complete the data is, genres, teams by name, and the answers of the site's FAQ.
+- New choices on calls that were there take effect by themselves, since every choice is passed on: `genre`, `airing`, `channels` and `to` when searching the listings, `genre` in a channel's past, `cursor` for what is on now in a whole country, `shows`, `films`, `events`, `teams` and `types` in the changes, and `fixture_known` for events.
+
 ## 1.0.2 (26 December 2026)
 
 - The README and three examples asked for what the API does not take, or read a field it does not have: events by `days`, premieres by `days`, upcoming events by `sport`, a show's history without its dates, and the fields of a change and of your usage. All are right now. The client itself is unchanged.

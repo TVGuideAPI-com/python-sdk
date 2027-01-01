@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tvguideapi"
-version = "1.0.2"
+version = "1.1.0"
 description = "Python client for the TV Guide API: worldwide TV listings, what is on now, sport on TV and schedule history for 250 countries."
 readme = "README.md"
 requires-python = ">=3.9"

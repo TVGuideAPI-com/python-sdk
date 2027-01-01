@@ -26,6 +26,34 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(r.data[0]["now"]["title"], "EastEnders")
         self.assertEqual(r.rate_limit["remaining"], 59)
 
+    def test_the_calls_of_1_1(self):
+        t, sent = fake(*[(200, {}, b'{"data":[],"meta":{}}')] * 21)
+        c = Client("k", transport=t)
+        calls = [
+            (c.match_channels(["a b", "c"]), "/v1/channels/match?names=a+b%7Cc"),
+            (c.channel_coverage("a b"), "/v1/channels/a%20b/coverage"),
+            (c.channel_insights("a b"), "/v1/channels/a%20b/insights"),
+            (c.country_coverage_history("gb"), "/v1/countries/GB/coverage/history"),
+            (c.country_insights("gb"), "/v1/countries/GB/insights"),
+            (c.genres(), "/v1/genres"),
+            (c.upcoming(), "/v1/upcoming"),
+            (c.films("GB"), "/v1/films?country=GB"),
+            (c.film("a b"), "/v1/films/a%20b"),
+            (c.film_airings("a b", "GB"), "/v1/films/a%20b/airings?country=GB"),
+            (c.film_ledger("a b"), "/v1/films/a%20b/ledger"),
+            (c.search_people("a b"), "/v1/people/search?q=a+b"),
+            (c.person_shows("a b"), "/v1/people/a%20b/shows"),
+            (c.show_countries("a b"), "/v1/shows/a%20b/countries"),
+            (c.show_ledger("a b"), "/v1/shows/a%20b/ledger"),
+            (c.sports_airings(), "/v1/sports/airings"),
+            (c.event_changes("a b"), "/v1/events/a%20b/changes"),
+            (c.search_teams("a b"), "/v1/teams/search?q=a+b"),
+            (c.coverage(), "/v1/coverage"),
+            (c.faq(), "/v1/faq"),
+            (c.faq_answer("a b"), "/v1/faq/a%20b"),
+        ]
+        self.assertEqual([x[1] for x in sent], ["https://api.tvguideapi.com" + path for _, path in calls])
+
     def test_paginate(self):
         t, sent = fake((200, {}, b'{"data":[1,2],"meta":{"next":"c_2"}}'), (200, {}, b'{"data":[3],"meta":{"next":null}}'))
         self.assertEqual(list(Client("k", transport=t).paginate("/v1/channels")), [1, 2, 3])

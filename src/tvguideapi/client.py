@@ -23,7 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple, Union
 
 from .errors import (
     ApiError,
@@ -34,7 +34,7 @@ from .errors import (
     ValidationError,
 )
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 BASE_URL = "https://api.tvguideapi.com"
 
 # A transport sends one request: (method, url, headers, body) -> (status, headers with lower-case names, body bytes).
@@ -141,6 +141,10 @@ class Client:
         """Find a channel by name. https://tvguideapi.com/documentation/channels-search"""
         return self.get("/v1/channels/search", {"q": q, **params})
 
+    def match_channels(self, names: Union[str, List[str]], **params: Any) -> Response:
+        """Match your own channel list: up to 50 names in one call, each with its channel and a verdict of sure, check or not_found. https://tvguideapi.com/documentation/channels-match"""
+        return self.get("/v1/channels/match", {"names": names if isinstance(names, str) else "|".join(names), **params})
+
     def channel(self, id: str, **params: Any) -> Response:
         """One channel. https://tvguideapi.com/documentation/channels-id"""
         return self.get(f"/v1/channels/{_q(id)}", params)
@@ -164,6 +168,14 @@ class Client:
     def history(self, id: str, from_: str, to: str, **params: Any) -> Response:
         """A channel's past schedules, up to 31 days a call (Archive plan). https://tvguideapi.com/documentation/channels-id-history"""
         return self.get(f"/v1/channels/{_q(id)}/history", {"from": from_, "to": to, **params})
+
+    def channel_coverage(self, id: str) -> Response:
+        """How far back and ahead a channel's guide runs, and which days are missing. https://tvguideapi.com/documentation/channels-id-coverage"""
+        return self.get(f"/v1/channels/{_q(id)}/coverage")
+
+    def channel_insights(self, id: str, **params: Any) -> Response:
+        """How a channel schedules: new and repeat, live, and its main series. https://tvguideapi.com/documentation/channels-id-insights"""
+        return self.get(f"/v1/channels/{_q(id)}/insights", params)
 
     # ----------------------------------------------------------------- countries
 
@@ -191,6 +203,14 @@ class Client:
         """How full a country's data is on a day. https://tvguideapi.com/documentation/countries-country-coverage"""
         return self.get(f"/v1/countries/{_cc(cc)}/coverage", {"date": date})
 
+    def country_coverage_history(self, cc: str, **params: Any) -> Response:
+        """How complete past months are, by country or channel. https://tvguideapi.com/documentation/countries-country-coverage-history"""
+        return self.get(f"/v1/countries/{_cc(cc)}/coverage/history", params)
+
+    def country_insights(self, cc: str, **params: Any) -> Response:
+        """What a country's TV is made up of, and how that has changed. https://tvguideapi.com/documentation/countries-country-insights"""
+        return self.get(f"/v1/countries/{_cc(cc)}/insights", params)
+
     # ------------------------------------------------------------------ the guide
 
     def guide(self, **params: Any) -> Response:
@@ -204,6 +224,10 @@ class Client:
     def next_up(self, **params: Any) -> Response:
         """What comes next across channels or countries. https://tvguideapi.com/documentation/next"""
         return self.get("/v1/next", params)
+
+    def genres(self) -> Response:
+        """One fixed list of genres for every channel and country. https://tvguideapi.com/documentation/genres"""
+        return self.get("/v1/genres")
 
     def listing(self, id: str) -> Response:
         """One programme slot. https://tvguideapi.com/documentation/listings-id"""
@@ -220,6 +244,26 @@ class Client:
     def live(self, **params: Any) -> Response:
         """Programmes airing live. https://tvguideapi.com/documentation/live"""
         return self.get("/v1/live", params)
+
+    def upcoming(self, **params: Any) -> Response:
+        """What starts next among everything you follow, soonest first. https://tvguideapi.com/documentation/upcoming"""
+        return self.get("/v1/upcoming", params)
+
+    def films(self, country: str, **params: Any) -> Response:
+        """Films on TV in a country. https://tvguideapi.com/documentation/films"""
+        return self.get("/v1/films", {"country": country, **params})
+
+    def film(self, id: str, **params: Any) -> Response:
+        """One film, with its next showing when you name a country. https://tvguideapi.com/documentation/films-id"""
+        return self.get(f"/v1/films/{_q(id)}", params)
+
+    def film_airings(self, id: str, country: str, **params: Any) -> Response:
+        """When a film is on over the next days. https://tvguideapi.com/documentation/films-id-airings"""
+        return self.get(f"/v1/films/{_q(id)}/airings", {"country": country, **params})
+
+    def film_ledger(self, id: str, **params: Any) -> Response:
+        """How often a film has been on TV, by country, year and channel. https://tvguideapi.com/documentation/films-id-ledger"""
+        return self.get(f"/v1/films/{_q(id)}/ledger", params)
 
     def changes(self, since: str, **params: Any) -> Response:
         """Every listing that moved, appeared or went since a time. https://tvguideapi.com/documentation/changes"""
@@ -258,6 +302,14 @@ class Client:
         """A show's cast. https://tvguideapi.com/documentation/shows-id-cast"""
         return self.get(f"/v1/shows/{_q(id)}/cast")
 
+    def search_people(self, q: str, **params: Any) -> Response:
+        """Find an actor or presenter by name. https://tvguideapi.com/documentation/people-search"""
+        return self.get("/v1/people/search", {"q": q, **params})
+
+    def person_shows(self, id: str, **params: Any) -> Response:
+        """Every show a person is in, and the parts they play. https://tvguideapi.com/documentation/people-id-shows"""
+        return self.get(f"/v1/people/{_q(id)}/shows", params)
+
     def show_airings(self, id: str, **params: Any) -> Response:
         """Where and when a show airs next. https://tvguideapi.com/documentation/shows-id-airings"""
         return self.get(f"/v1/shows/{_q(id)}/airings", params)
@@ -265,6 +317,14 @@ class Client:
     def show_history(self, id: str, **params: Any) -> Response:
         """Every past airing of a show (Archive plan). https://tvguideapi.com/documentation/shows-id-history"""
         return self.get(f"/v1/shows/{_q(id)}/history", params)
+
+    def show_countries(self, id: str) -> Response:
+        """Every country a show has been on in, with its titles there. https://tvguideapi.com/documentation/shows-id-countries"""
+        return self.get(f"/v1/shows/{_q(id)}/countries")
+
+    def show_ledger(self, id: str, **params: Any) -> Response:
+        """How often a show has been on, in total, by channel or by episode. https://tvguideapi.com/documentation/shows-id-ledger"""
+        return self.get(f"/v1/shows/{_q(id)}/ledger", params)
 
     def episode(self, id: str) -> Response:
         """One episode. https://tvguideapi.com/documentation/episodes-id"""
@@ -292,6 +352,10 @@ class Client:
         """The sports held. https://tvguideapi.com/documentation/sports"""
         return self.get("/v1/sports")
 
+    def sports_airings(self, **params: Any) -> Response:
+        """Which matches are on your channels, and when. https://tvguideapi.com/documentation/sports-airings"""
+        return self.get("/v1/sports/airings", params)
+
     def leagues(self, **params: Any) -> Response:
         """Leagues and competitions. https://tvguideapi.com/documentation/leagues"""
         return self.get("/v1/leagues", params)
@@ -308,6 +372,10 @@ class Client:
         """One event. https://tvguideapi.com/documentation/events-id"""
         return self.get(f"/v1/events/{_q(id)}")
 
+    def event_changes(self, id: str, **params: Any) -> Response:
+        """Every change to a match's start and to the channels that show it. https://tvguideapi.com/documentation/events-id-changes"""
+        return self.get(f"/v1/events/{_q(id)}/changes", params)
+
     def event_broadcasts(self, id: str, **params: Any) -> Response:
         """Every channel showing an event, by country. https://tvguideapi.com/documentation/events-id-broadcasts"""
         return self.get(f"/v1/events/{_q(id)}/broadcasts", params)
@@ -323,6 +391,10 @@ class Client:
     def event_replays(self, id: str) -> Response:
         """Later showings of an event. https://tvguideapi.com/documentation/events-id-replays"""
         return self.get(f"/v1/events/{_q(id)}/replays")
+
+    def search_teams(self, q: str, **params: Any) -> Response:
+        """Find a team by name. https://tvguideapi.com/documentation/teams-search"""
+        return self.get("/v1/teams/search", {"q": q, **params})
 
     def team_events(self, id: str, **params: Any) -> Response:
         """A team's events. https://tvguideapi.com/documentation/teams-id-events"""
@@ -357,6 +429,18 @@ class Client:
     def fields(self, **params: Any) -> Response:
         """Field fill by country. https://tvguideapi.com/documentation/fields"""
         return self.get("/v1/fields", params)
+
+    def coverage(self, **params: Any) -> Response:
+        """How much is held, by country, year and sport. Any key opens it. https://tvguideapi.com/documentation/coverage"""
+        return self.get("/v1/coverage", params)
+
+    def faq(self, **params: Any) -> Response:
+        """Answers about keys, plans, limits and errors, found by a question in plain words. Nothing is counted. https://tvguideapi.com/documentation/faq"""
+        return self.get("/v1/faq", params)
+
+    def faq_answer(self, id: str) -> Response:
+        """One of those answers, by its id. https://tvguideapi.com/documentation/faq-id"""
+        return self.get(f"/v1/faq/{_q(id)}")
 
     # ------------------------------------------------------------------ webhooks
 
