@@ -1,5 +1,6 @@
 """The official Python client for the TV Guide API: https://tvguideapi.com/documentation"""
 
+from ._rows import listing_rows
 from .client import Client, Response, verify_webhook
 from .errors import (
     ApiError,
@@ -10,8 +11,8 @@ from .errors import (
     ValidationError,
 )
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __all__ = [
-    "Client", "Response", "verify_webhook", "ApiError", "AuthenticationError", "NotFoundError",
+    "Client", "Response", "listing_rows", "verify_webhook", "ApiError", "AuthenticationError", "NotFoundError",
     "RateLimitError", "UpgradeRequiredError", "ValidationError", "__version__",
 ]

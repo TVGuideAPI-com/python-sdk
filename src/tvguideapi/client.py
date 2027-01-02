@@ -23,8 +23,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
+from datetime import tzinfo
 from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple, Union
 
+from ._rows import listing_rows
 from .errors import (
     ApiError,
     AuthenticationError,
@@ -34,7 +36,7 @@ from .errors import (
     ValidationError,
 )
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 BASE_URL = "https://api.tvguideapi.com"
 
 # A transport sends one request: (method, url, headers, body) -> (status, headers with lower-case names, body bytes).
@@ -90,6 +92,11 @@ class Response:
     @property
     def cached(self) -> bool:
         return self.headers.get("x-cache", "").upper() == "HIT"
+
+    def rows(self, tz: Union[str, tzinfo, None] = None) -> List[Dict[str, Any]]:
+        """The programmes of this answer as a table, one flat row each with the same keys, ready for pandas or a CSV
+        file. Times are in ``tz``, such as "Europe/London", or in UTC. For every page: listing_rows(tvg.paginate(...))."""
+        return list(listing_rows(self, tz))
 
     def __iter__(self) -> Iterator[Any]:
         if isinstance(self.data, list):

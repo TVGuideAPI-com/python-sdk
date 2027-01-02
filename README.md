@@ -12,14 +12,18 @@ The official Python client for the [TV Guide API](https://tvguideapi.com): world
 - [Browse the guide country by country](https://tvguideapi.com/coverage)
 
 ```python
+from datetime import datetime, timedelta, timezone
 from tvguideapi import Client
 
 tvg = Client()  # reads TVG_KEY from the environment
+yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()
 
-for row in tvg.country_now("GB"):
-    if row["now"]:
-        print(row["name"], row["now"]["title"])
+channel = tvg.search_channels("BBC One", country="GB").data[0]
+for row in tvg.schedule(channel["id"], yesterday).rows(tz="Europe/London"):
+    print(row["start"][11:16], row["minutes"], row["title"], row["episode_name"] or "")
 ```
+
+That runs on the free key, which reads yesterday. With a paid plan, `tvg.country_now("GB")` gives what is on at this moment on every channel.
 
 ## Contents
 
@@ -27,6 +31,7 @@ for row in tvg.country_now("GB"):
 - [Install](#install)
 - [Your key](#your-key)
 - [Quick start](#quick-start)
+- [Programmes as a table](#programmes-as-a-table)
 - [What is on now and tonight](#what-is-on-now-and-tonight)
 - [Channels and schedules](#channels-and-schedules)
 - [Countries](#countries)
@@ -77,6 +82,7 @@ export TVG_KEY=tvg_live_xxxxxxxx
 ## Quick start
 
 ```python
+from datetime import datetime, timedelta, timezone
 from tvguideapi import Client
 
 tvg = Client()
@@ -85,9 +91,10 @@ tvg = Client()
 channels = tvg.country_channels("GB")
 print(len(channels), "channels")
 
-# one channel's day
+# one channel's day: yesterday, which the free key reads
+yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()
 bbc = tvg.search_channels("BBC One", country="GB").data[0]
-for slot in tvg.schedule(bbc["id"], "2026-12-24"):
+for slot in tvg.schedule(bbc["id"], yesterday):
     print(slot["start"][11:16], slot["title"])
 ```
 
@@ -98,13 +105,54 @@ Every method returns a `Response`:
 | `.data` | the answer: a list or one object |
 | `.meta` | `count`, `next` (the cursor for the next page) and `took_ms` |
 | `.rate_limit` | `limit`, `remaining`, `reset` and `quota_remaining` from the headers |
+| `.rows(tz)` | the programmes as [a table](#programmes-as-a-table), one flat row each |
 | `.status`, `.headers` | the HTTP status and headers |
 
 A `Response` can be looped over and passed to `len()` directly; `.next` is the next page's cursor.
 
+## Programmes as a table
+
+A listing holds its show, episode, genres and flags inside each other. `rows()` lays it out flat, one row per programme, with the times in the zone you give:
+
+```python
+import csv
+
+rows = tvg.schedule(bbc["id"], yesterday).rows(tz="Europe/London")
+if rows:
+    with open("yesterday.csv", "w", newline="", encoding="utf-8") as f:
+        out = csv.DictWriter(f, rows[0].keys())
+        out.writeheader()
+        out.writerows(rows)
+```
+
+Or `pandas.DataFrame(rows)`. Every row has the same columns, and what a listing does not give is `None`:
+
+| Columns | What they hold |
+|---|---|
+| `channel_id`, `channel` | The channel. A single channel's schedule leaves out its name |
+| `date`, `start`, `stop`, `minutes` | In `tz`, such as `Europe/London`, or in UTC when left out |
+| `title`, `description`, `genres` | Genres in one cell, with commas |
+| `show_id`, `show` | The show, where the programme was joined to one |
+| `episode_id`, `season`, `episode`, `episode_name` | The episode, where it was found |
+| `airing`, `live` | `new`, `repeat`, `live` and so on, where the guide says |
+| `listing_id` | For `tvg.listing(id)` |
+
+It works on every answer that holds programmes: `schedule`, `guide`, `country_now`, `country_tonight`, `live`, `premieres`, `search_listings`, `history`, and the airings of a show or film. For all pages of a long answer there is `listing_rows`:
+
+```python
+from tvguideapi import listing_rows
+
+for row in listing_rows(tvg.paginate("/v1/live", {"country": "GB"}), tz="Europe/London"):
+    print(row["start"], row["channel_id"], row["title"])
+```
+
+On Windows, time zones by name need `pip install tzdata`.
+
 ## What is on now and tonight
 
 ```python
+from datetime import date
+
 # now and next on every channel in a country, in one call
 now = tvg.country_now("US")
 
@@ -118,7 +166,7 @@ tvg.channel_next("ch_32gwq228", 5)
 
 # programmes airing live, and new series and season premieres
 tvg.live(country="GB")
-tvg.premieres(country="GB", date="2026-12-26")
+tvg.premieres(country="GB", date=date.today().isoformat())
 ```
 
 Docs: [country now](https://tvguideapi.com/documentation/countries-country-now), [tonight](https://tvguideapi.com/documentation/countries-country-tonight), [now](https://tvguideapi.com/documentation/now), [next](https://tvguideapi.com/documentation/next), [channel now](https://tvguideapi.com/documentation/channels-id-now), [live](https://tvguideapi.com/documentation/live), [premieres](https://tvguideapi.com/documentation/premieres).
@@ -126,15 +174,19 @@ Docs: [country now](https://tvguideapi.com/documentation/countries-country-now),
 ## Channels and schedules
 
 ```python
+from datetime import date
+
+today = date.today().isoformat()
+
 tvg.channels(country="DE", category="sports")
 tvg.search_channels("Sky Sports")
 tvg.channel("ch_32gwq228")
 
 # a day cut at midnight in the zone you give; the times in the answer stay UTC
-tvg.schedule("ch_32gwq228", "2026-12-24", tz="Europe/Zagreb")
+tvg.schedule("ch_32gwq228", today, tz="Europe/Zagreb")
 
 # a grid for up to 50 channels over a window you choose
-tvg.guide(channels="ch_32gwq228,ch_9kq2rtl1", **{"from": "2026-12-24T18:00:00Z", "to": "2026-12-24T23:00:00Z"})
+tvg.guide(channels="ch_32gwq228,ch_9kq2rtl1", **{"from": f"{today}T18:00:00Z", "to": f"{today}T23:00:00Z"})
 
 # where a channel can be watched free (official players and FAST services)
 tvg.free_view("ch_32gwq228")
@@ -159,8 +211,10 @@ Docs: [countries](https://tvguideapi.com/documentation/countries), [a country](h
 ## Sport on TV
 
 ```python
+from datetime import date, timedelta
+
 # football on TV in the UK this week, with every channel showing each match
-week = {"from": "2026-12-26", "to": "2027-01-02"}
+week = {"from": date.today().isoformat(), "to": (date.today() + timedelta(days=7)).isoformat()}
 for e in tvg.events(country="GB", sport="football", include="broadcasts", **week):
     live = [b["channel_name"] for b in e["broadcasts"] if b["status"] == "live"]
     print(e["start"], e["name"], live)

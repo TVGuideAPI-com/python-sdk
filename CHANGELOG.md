@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- `rows()` on every answer that holds programmes: one flat row each, with the times in your own time zone, ready for pandas or a CSV file. `listing_rows()` does the same over every page.
+- The quick start runs from start to finish on the free key, and no example names a day that has passed.
+
 ## 1.2.0
 
 - `xmltv` is gone, as the API no longer has that call. For an XMLTV file there is [xmltv-guide](https://github.com/TVGuideAPI-com/xmltv-guide).
