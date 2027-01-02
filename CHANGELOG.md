@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- `xmltv` is gone, as the API no longer has that call. For an XMLTV file there is [xmltv-guide](https://github.com/TVGuideAPI-com/xmltv-guide).
+
 ## 1.1.0
 
 - 21 new calls: your own channel list matched in one call, films and when they are on, people and the shows they are in, what starts next among everything you follow, which matches are on your channels, changes to a match, how often a show or film has been on, how a channel and a country fill their days, how complete the data is, genres, teams by name, and the answers of the site's FAQ.

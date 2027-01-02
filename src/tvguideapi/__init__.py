@@ -10,7 +10,7 @@ from .errors import (
     ValidationError,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = [
     "Client", "Response", "verify_webhook", "ApiError", "AuthenticationError", "NotFoundError",
     "RateLimitError", "UpgradeRequiredError", "ValidationError", "__version__",

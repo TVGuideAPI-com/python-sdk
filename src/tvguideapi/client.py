@@ -34,7 +34,7 @@ from .errors import (
     ValidationError,
 )
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BASE_URL = "https://api.tvguideapi.com"
 
 # A transport sends one request: (method, url, headers, body) -> (status, headers with lower-case names, body bytes).
@@ -280,10 +280,6 @@ class Client:
             f.write(body)
         return len(body)
 
-    def xmltv(self, **params: Any) -> str:
-        """A country or a set of channels as an XMLTV file, as text. https://tvguideapi.com/documentation/xmltv"""
-        return self.raw("/v1/xmltv", params).decode("utf-8")
-
     # --------------------------------------------------------- shows and episodes
 
     def search_shows(self, q: str, **params: Any) -> Response:
@@ -492,7 +488,7 @@ class Client:
         return Response(j.get("data"), dict(j.get("meta") or {}), status, headers)
 
     def raw(self, path: str, params: Optional[Mapping[str, Any]] = None) -> bytes:
-        """The body as bytes (XMLTV, bulk files)."""
+        """The body as bytes (bulk files)."""
         return self._call("GET", path, params, None)[2]
 
     def _call(self, method: str, path: str, params: Optional[Mapping[str, Any]],

@@ -34,7 +34,7 @@ for row in tvg.country_now("GB"):
 - [Shows and episodes](#shows-and-episodes)
 - [Films, people and what you follow](#films-people-and-what-you-follow)
 - [The archive](#the-archive)
-- [XMLTV and bulk files](#xmltv-and-bulk-files)
+- [Bulk files](#bulk-files)
 - [Keeping your copy in step](#keeping-your-copy-in-step)
 - [Webhooks](#webhooks)
 - [Paging](#paging)
@@ -52,7 +52,7 @@ for row in tvg.country_now("GB"):
 - Programmes joined to their show and episode (season, number, episode name, first air date, cast), so a slot is more than a title.
 - Sport on TV: fixtures found in every country's guides, with every channel showing each match and whether it is live.
 - An archive of past schedules back to 2010 for the channels we hold history for, with the same fields as today.
-- XMLTV files and nightly bulk exports, a change feed, webhooks and an [MCP server](https://tvguideapi.com/mcp) for AI agents.
+- Nightly bulk exports, a change feed, webhooks and an [MCP server](https://tvguideapi.com/mcp) for AI agents.
 
 ## Install
 
@@ -64,7 +64,7 @@ Python 3.9 or later. Nothing else is installed: the client uses the standard lib
 
 ## Your key
 
-Sign in at [tvguideapi.com/account](https://tvguideapi.com/account) for a free key. The free key reads yesterday's schedules in full, every channel list and the coverage figures, so you can build before you pay. The [paid plans](https://tvguideapi.com/pricing) add today, now and next, the days ahead, sport on TV, the change feed, XMLTV files and the archive.
+Sign in at [tvguideapi.com/account](https://tvguideapi.com/account) for a free key. The free key reads yesterday's schedules in full, every channel list and the coverage figures, so you can build before you pay. The [paid plans](https://tvguideapi.com/pricing) add today, now and next, the days ahead, sport on TV, the change feed and the archive.
 
 Keep the key out of your code:
 
@@ -235,20 +235,17 @@ tvg.show_history("sh_yhtnwyzy", **{"from": "2026-11-01", "to": "2026-11-30"})
 
 Docs: [channel history](https://tvguideapi.com/documentation/channels-id-history), [show history](https://tvguideapi.com/documentation/shows-id-history). How far back each country goes is on its [coverage page](https://tvguideapi.com/coverage).
 
-## XMLTV and bulk files
+## Bulk files
 
 ```python
-# a country or a set of channels as an XMLTV file, up to 14 days ahead
-open("guide.xml", "w", encoding="utf-8").write(tvg.xmltv(country="GB", days=7))
-
 # the nightly files: JSON lines per country and one world file (Complete plan)
 files = tvg.exports()
 tvg.download_export("2026-12-21", "GB.jsonl.gz", "/tmp/GB.jsonl.gz")
 ```
 
-The XMLTV file works in Kodi, Plex, Jellyfin, Channels DVR, TiviMate and any IPTV player that reads XMLTV.
+For a guide in Kodi, Plex, Jellyfin or an IPTV player, [xmltv-guide](https://github.com/TVGuideAPI-com/xmltv-guide) writes an XMLTV file with the same key.
 
-Docs: [XMLTV](https://tvguideapi.com/documentation/xmltv), [exports](https://tvguideapi.com/documentation/exports), [one export file](https://tvguideapi.com/documentation/exports-day-file).
+Docs: [exports](https://tvguideapi.com/documentation/exports), [one export file](https://tvguideapi.com/documentation/exports-day-file).
 
 ## Keeping your copy in step
 
@@ -361,7 +358,6 @@ except UpgradeRequiredError:
 | `changes(since, **params)` | `GET /v1/changes` | [docs](https://tvguideapi.com/documentation/changes) |
 | `exports(**params)` | `GET /v1/exports` | [docs](https://tvguideapi.com/documentation/exports) |
 | `download_export(day, file, save_to)` | `GET /v1/exports/{day}/{file}` | [docs](https://tvguideapi.com/documentation/exports-day-file) |
-| `xmltv(**params)` | `GET /v1/xmltv` | [docs](https://tvguideapi.com/documentation/xmltv) |
 | `search_shows(q, **params)` | `GET /v1/shows/search` | [docs](https://tvguideapi.com/documentation/shows-search) |
 | `show(id)` | `GET /v1/shows/{id}` | [docs](https://tvguideapi.com/documentation/shows-id) |
 | `show_episodes(id)` | `GET /v1/shows/{id}/episodes` | [docs](https://tvguideapi.com/documentation/shows-id-episodes) |
